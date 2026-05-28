@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>韓娛愛豆模擬器 v2.3</title>
+  <style>
+:root{
+  --bg:#100d16; --card:#1b1626; --card2:#231b31; --text:#fff7ff; --muted:#c9bad8;
+  --pink:#ff7ac8; --purple:#9d7cff; --cyan:#70e5ff; --danger:#ff5c7a; --good:#77f0b0;
+  --line:rgba(255,255,255,.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(255,122,200,.25), transparent 35%),
+    radial-gradient(circle at bottom right, rgba(112,229,255,.16), transparent 35%),
+    var(--bg);
+  color:var(--text); min-height:100vh;
+}
+.app{width:min(1180px,92vw); margin:0 auto; padding:32px 0 56px}
+header{display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom:22px}
+.eyebrow{color:var(--cyan); letter-spacing:.18em; font-size:12px; font-weight:800}
+h1{font-size:42px; margin:0 0 8px}
+h2{margin:0 0 16px}
+h3{margin:0 0 8px}
+.subtitle{color:var(--muted); max-width:720px}
+.card,.panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03)), var(--card);
+  border:1px solid var(--line); border-radius:24px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.25)
+}
+.grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+label{display:flex; flex-direction:column; color:var(--muted); gap:7px; font-size:14px}
+input,select{
+  background:#0f0b17; color:var(--text); border:1px solid var(--line); border-radius:14px;
+  padding:13px 14px; font-size:16px; outline:none;
+}
+.small,.memberBox p{color:var(--muted); margin-top:18px}
+.chips{display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 22px}
+button{
+  border:0; border-radius:999px; padding:12px 18px; font-weight:800; cursor:pointer;
+  background:var(--card2); color:var(--text); transition:.18s transform,.18s opacity,.18s background;
+}
+button:hover{transform:translateY(-1px)}
+button.selected{background:linear-gradient(90deg,var(--pink),var(--purple))}
+.primary{background:linear-gradient(90deg,var(--pink),var(--purple)); font-size:16px}
+.ghost{background:rgba(255,255,255,.08); border:1px solid var(--line)}
+.play{display:grid; grid-template-columns:370px 1fr; gap:18px; align-items:start}
+.panel{position:sticky; top:18px}
+.stat{padding:10px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:12px}
+.stat span:first-child{color:var(--muted)}
+.bar{height:8px; background:#0f0b17; border-radius:99px; overflow:hidden; margin-top:6px}
+.fill{height:100%; background:linear-gradient(90deg,var(--cyan),var(--pink)); width:50%}
+.fill.danger{background:linear-gradient(90deg,var(--danger),#ffb86b)}
+.story h2{font-size:28px}
+.log{
+  background:rgba(255,255,255,.055); border:1px solid var(--line); border-radius:18px; padding:16px; margin:12px 0;
+}
+.forum{border-left:4px solid var(--pink); padding-left:14px; color:#ffe9f7}
+.warn{color:#ffd36e; font-weight:900}
+.good{color:var(--good); font-weight:900}
+.dangerText{color:var(--danger); font-weight:900}
+.actionGrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px}
+.actionGrid button{text-align:left; border-radius:16px; background:#2a2039; border:1px solid var(--line); line-height:1.35}
+.actionGrid button:hover{background:#38284e}
+.memberGrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0}
+.member{
+  background:rgba(255,255,255,.055); border:1px solid var(--line); border-radius:16px; padding:12px;
+}
+.member b{display:block}
+.member span{color:var(--muted); font-size:13px}
+.tag{display:inline-block; font-size:12px; padding:4px 8px; border-radius:999px; background:rgba(255,122,200,.16); margin-top:6px}
+@media(max-width:850px){
+  .play{grid-template-columns:1fr}
+  .panel{position:static}
+  .grid,.actionGrid,.memberGrid{grid-template-columns:1fr}
+  header{display:block}
+  h1{font-size:34px}
+}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <p class="eyebrow">K-POP IDOL SIMULATOR v2.3</p>
+        <h1>韓娛愛豆模擬器</h1>
+        <p class="subtitle">從出道預熱、打歌一位、安可考驗，到第七年續約魔咒。妳會封神，還是塌房？</p>
+      </div>
+      <button id="resetBtn" class="ghost">重開遊戲</button>
+    </header>
+
+    <main>
+      <section class="card setup" id="setup">
+        <h2>建立愛豆檔案</h2>
+        <div class="grid">
+          <label>藝名<input id="stageName" value="林沐橙"/></label>
+          <label>出身背景
+            <select id="agency">
+              <option>三大社</option>
+              <option>中型公司</option>
+              <option>小作坊</option>
+            </select>
+          </label>
+          <label>所屬組合<input id="group" value="7人女團"/></label>
+          <label>隊內擔當<input id="role" value="門面 / 中心 / 全能"/></label>
+        </div>
+
+        <p class="small">風格人設（可複選 1-2 項）</p>
+        <div class="chips" id="personaChips">
+          <button data-v="清純校園">清純校園</button>
+          <button data-v="少年感">少年感</button>
+          <button data-v="甜酷辣妹" class="selected">甜酷辣妹</button>
+          <button data-v="厭世高級臉">厭世高級臉</button>
+          <button data-v="活力元氣" class="selected">活力元氣</button>
+          <button data-v="Girl Crush">Girl Crush</button>
+          <button data-v="性感成熟">性感成熟</button>
+        </div>
+
+        <div class="memberBox">
+          <h3>預設 7 人女團成員</h3>
+          <p>可以直接用，也可以開場後在劇情裡自動套用。</p>
+          <div id="memberPreview"></div>
+        </div>
+
+        <button id="startBtn" class="primary">開始出道</button>
+      </section>
+
+      <section class="play" id="play" hidden>
+        <aside class="panel">
+          <h2>📊 狀態面板</h2>
+          <div id="stats"></div>
+        </aside>
+
+        <section class="card story">
+          <div id="story"></div>
+          <div id="actions"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+const defaultMembers = [
+  {name:"林沐橙", role:"門面 / 中心 / 全能", vibe:"甜酷元氣、反差小狗", line:"讓大家都能站上舞台的人"},
+  {name:"姜瑞允", role:"隊長 / 主唱", vibe:"溫柔穩定、團魂核心", line:"最會把快吵起來的場面收回來"},
+  {name:"韓知夏", role:"主舞 / 表演核心", vibe:"冷臉萌、舞台狠人", line:"鏡頭一開像殺手，私下很怕蟲"},
+  {name:"尹寶拉", role:"Rap擔 / 綜藝感", vibe:"嘴快搞笑、氣氛製造機", line:"每次直播都差點講錯話"},
+  {name:"崔娜恩", role:"主唱 / 抒情線", vibe:"安靜透明感、眼淚擔當", line:"一唱ballad就讓粉絲破防"},
+  {name:"宋夏璃", role:"副唱 / 甜妹擔當", vibe:"清純校園、親媽粉收割", line:"看起來最乖，其實最會偷吃宵夜"},
+  {name:"白允序", role:"忙內 / 視覺反差", vibe:"高級臉、冷幽默", line:"話很少，但一句話可以殺死全場"}
+];
+
+const state = {
+  phase:"setup", year:1, comeback:0,
+  name:"林沐橙", agency:"三大社", group:"7人女團", role:"門面 / 中心 / 全能",
+  persona:["甜酷辣妹","活力元氣"], members: JSON.parse(JSON.stringify(defaultMembers)),
+  teamwork:62, fans:18000, antis:1500, heart:68, public:35, media:40, fashion:30,
+  skill:74, fatigue:20, money:8000, chart:"未出道", milestone:"距離正式出道 Showcase 還有 1 回合",
+  fanwar:50, title:"預備出道新人"
+};
+
+function clamp(v,min=0,max=100){return Math.max(min,Math.min(max,v))}
+function add(o){
+  for(const [k,v] of Object.entries(o)){
+    if(typeof state[k]==="number") state[k]+=v;
+  }
+  ["teamwork","heart","public","media","fashion","skill","fatigue","fanwar"].forEach(k=>state[k]=clamp(state[k]));
+}
+function fmt(n){return Number(n).toLocaleString("zh-TW")}
+function statLine(name,val,max=100){
+  let danger = name.includes("疲勞") && val>=80;
+  return `<div class="stat"><span>${name}</span><b>${val}${max?"/"+max:""}</b></div>
+  ${max?`<div class="bar"><div class="fill ${danger?'danger':''}" style="width:${clamp(val)}%"></div></div>`:""}`;
+}
+function memberCards(){
+  return `<div class="memberGrid">${state.members.map(m=>`
+    <div class="member"><b>${m.name}</b><span>${m.role}</span><br><span>${m.vibe}</span><br><em class="tag">${m.line}</em></div>
+  `).join("")}</div>`;
+}
+function renderPreview(){
+  $("#memberPreview").innerHTML = `<div class="memberGrid">${defaultMembers.map(m=>`
+    <div class="member"><b>${m.name}</b><span>${m.role}</span><br><span>${m.vibe}</span></div>
+  `).join("")}</div>`;
+}
+function renderStats(){
+  $("#stats").innerHTML = `
+    <div class="stat"><span>藝名</span><b>${state.name}</b></div>
+    <div class="stat"><span>背景 / 組合</span><b>${state.agency}｜${state.group}</b></div>
+    ${statLine("團隊默契",state.teamwork)}
+    <div class="stat"><span>粉絲數</span><b>${fmt(state.fans)}</b></div>
+    <div class="stat"><span>黑粉數</span><b>${fmt(state.antis)}</b></div>
+    ${statLine("個人心動度",state.heart)}
+    ${statLine("大眾知名度",state.public)}
+    ${statLine("媒體好感度",state.media)}
+    ${statLine("個人時尚資源",state.fashion)}
+    ${statLine("實力評價",state.skill)}
+    ${statLine("疲勞值",state.fatigue)}
+    <div class="stat"><span>財富值</span><b>${fmt(state.money)}</b></div>
+    <div class="stat"><span>音源最高</span><b>${state.chart}</b></div>
+    <div class="stat"><span>里程碑</span><b>${state.milestone}</b></div>
+  `;
+}
+function story(html, actions=[]){
+  $("#story").innerHTML = html;
+  $("#actions").innerHTML = actions.length ? `<div class="actionGrid">${actions.map(a=>`<button onclick="${a.fn}">${a.t}</button>`).join("")}</div>` : "";
+  renderStats();
+}
+function forum(title, lines){
+  return `<div class="log forum"><b>${title}</b><br>${lines.map(x=>"・"+x).join("<br>")}</div>`;
+}
+function setupActions(){
+  return [
+    {t:"1 實力訓練",fn:"daily('train')"},
+    {t:"2 社群運營",fn:"daily('social')"},
+    {t:"3 粉絲營業 Bubble",fn:"daily('bubble')"},
+    {t:"4 綜藝通告",fn:"daily('variety')"},
+    {t:"5 團隊建設",fn:"daily('team')"},
+    {t:"6 徹底休息",fn:"daily('rest')"},
+    {t:"7 自主創作",fn:"daily('create')"},
+    {t:"9 籌備回歸 / 出道",fn:"comebackSetup()"}
+  ];
+}
+function startGame(){
+  state.name=$("#stageName").value || "林沐橙";
+  state.agency=$("#agency").value;
+  state.group=$("#group").value || "7人女團";
+  state.role=$("#role").value || "門面 / 中心 / 全能";
+  state.persona=$$("#personaChips button.selected").map(b=>b.dataset.v);
+  state.members[0].name = state.name;
+  state.members[0].role = state.role;
+  if(state.agency==="三大社"){state.fans=18000;state.media=40;state.money=8000;state.public=35}
+  if(state.agency==="中型公司"){state.fans=6500;state.media=20;state.money=5000;state.public=20}
+  if(state.agency==="小作坊"){state.fans=800;state.media=0;state.money=1500;state.public=5}
+  $("#setup").hidden=true; $("#play").hidden=false;
+  story(`<h2>🎬 練習生檔案生成完畢</h2>
+  <div class="log">適配度檢驗：<b>${state.persona.join(" + ")}</b> 配 <b>${state.role}</b>。<br>
+  ${state.agency==="三大社"?"三大社開局資源高，但KPI地獄：首期未進音源榜前50視為失敗。":"公司體量決定容錯率，妳每一步都會被放大。"}</div>
+  <h3>👯‍♀️ 團體成員</h3>${memberCards()}
+  ${forum("[Pann熱帖] 新女團門面路透流出",["這臉不當門面誰當","拜託不要又是花瓶皇族","如果實力跟得上應該會爆"])}
+  <p class="warn">請選擇日常行程，或直接籌備出道。</p>`, setupActions());
+}
+function daily(type){
+  let text="";
+  if(type==="train"){add({skill:15,fatigue:20}); text=`${state.name}和韓知夏被抓去加訓，主舞老師說：Center位不是站著漂亮就好。`}
+  if(type==="social"){add({fans:500,antis:80,fatigue:5}); text=`${state.name}發了練習室自拍，白允序冷臉亂入，站姐開圖但皇族討論也冒頭。`}
+  if(type==="bubble"){add({heart:10,fatigue:5,fans:300}); text=`Bubble營業成功，宋夏璃學妳撒嬌，親媽粉哭倒一片。`}
+  if(type==="variety"){add({public:15,media:5,fatigue:25,fans:1800}); text=`綜藝上尹寶拉嘴太快差點爆料宿舍秘辛，妳在旁邊笑到蹲下，反差感出圈。`}
+  if(type==="team"){add({teamwork:15,fatigue:10}); text=`姜瑞允組了宵夜局，崔娜恩負責煮泡麵，分part微妙氣氛被化解。`}
+  if(type==="rest"){add({fatigue:-40,money:-500}); text=`睡到自然醒，姜瑞允收走妳手機，避免半夜亂刷論壇。`}
+  if(type==="create"){add({skill:10,fatigue:30,media:5}); text=`妳和崔娜恩寫了demo，尹寶拉加rap詞，下次概念適配度提升。`}
+  let event = "";
+  if(Math.random()<0.22){
+    add({antis:200});
+    event = forum("🎲 隨機事件：論壇小爭議",["有人說公司太推林沐橙","但姜瑞允和韓知夏舞台也很穩，沒有燒大"]);
+  }
+  story(`<h2>🎤 今日行程結束</h2><div class="log">${text}</div>${event}
+  ${state.fatigue>=80?`<p class="dangerText">⚠️ 疲勞值過高，下一步建議休息，否則容易觸發生病停工。</p>`:""}
+  <p>請選擇接下來的行動。</p>`, setupActions());
+}
+function comebackSetup(){
+  state.comeback++;
+  let title = state.comeback===1?"with U":state.comeback===2?"TogetHer":"BE";
+  story(`<h2>🚨 回歸企劃案</h2>
+  <div class="log">公司把企劃書推到妳們面前。姜瑞允看合約眉頭一皺，尹寶拉已經開始想challenge，韓知夏只問：舞難嗎？</div>
+  <p>選擇主打風格：</p>`,[
+    {t:"復古 Y2K｜甜酷元氣高適配",fn:`launchComeback('${title}','復古Y2K')`},
+    {t:"Girl Crush｜強勢舞台型",fn:`launchComeback('${title}','Girl Crush')`},
+    {t:"實力派藝術風｜衝大賞評審",fn:`launchComeback('${title}','實力派藝術風')`},
+    {t:"國民洗腦神曲｜衝音源",fn:`launchComeback('${title}','國民洗腦神曲')`}
+  ]);
+}
+function launchComeback(album, style){
+  state.album=album; state.style=style;
+  let fit = 0;
+  if(style==="復古Y2K" && state.persona.includes("甜酷辣妹")) fit=20;
+  if(style==="Girl Crush" && (state.persona.includes("Girl Crush")||state.teamwork>80)) fit=12;
+  if(style==="實力派藝術風" && state.skill>90) fit=18;
+  state.fit=60+fit;
+  story(`<h2>🎬 專輯《${album}》預告公開</h2>
+  <div class="log">主打風格：<b>${style}</b><br>概念適配度：<b>${state.fit}/100</b><br>
+  這次成員分工：${state.name}負責Center殺點、姜瑞允撐主唱、韓知夏撐舞蹈、尹寶拉做rap hook。</div>
+  ${forum("[Theqoo HOT] 新預告公開",["有錢味很重","7個人辨識度蠻高","拜託歌不要難聽"])}
+  <p>進入打歌期 Round 1，選擇舞台戰術。</p>`,[
+    {t:"1 完美開麥",fn:"musicShow('live')"},
+    {t:"2 編舞強化",fn:"musicShow('dance')"},
+    {t:"3 Ending妖精",fn:"musicShow('ending')"},
+    {t:"4 全員情感Ending / 舞台敘事",fn:"musicShow('story')"}
+  ]);
+}
+function musicShow(tactic){
+  let score = state.skill + state.fit + state.public - state.fatigue/2;
+  let desc="";
+  if(tactic==="live"){score+=20; add({fatigue:20,skill:1}); desc=`全開麥舞台成功，姜瑞允高音穩，崔娜恩和聲漂亮，${state.name}消音影片反而變成實力認證。`}
+  if(tactic==="dance"){score+=16; add({fatigue:25,fans:25000}); desc=`韓知夏設計的Killing part被剪爆，白允序冷臉ending意外出圈，Challenge開始發酵。`}
+  if(tactic==="ending"){score+=12; add({fatigue:12,heart:15,fans:18000}); desc=`${state.name} Ending妖精GIF洗版，宋夏璃甜妹版本也被剪成對照組，個人粉大幅入坑。`}
+  if(tactic==="story"){score+=22; add({fatigue:15,media:10,teamwork:5}); desc=`舞台敘事完整，7人站位不是陪襯，評審與媒體好感暴漲。`}
+  let chart = score>210 ? "PAK" : score>185 ? "Daily 一位" : score>165 ? "Melon 前10" : score>135 ? "Melon 前100" : "未進榜";
+  state.chart=chart;
+  add({public: score>160?15:6, media: score>160?8:2, fans: score>160?60000:12000, antis: score>160?2500:700});
+  let award = "";
+  if(chart==="Daily 一位"||chart==="PAK"){
+    award = `<div class="log good">🏆 一位達成！強制觸發安可舞台。<br>${state.skill>=80?"安可穩住，全網認證實力派。姜瑞允哭到拿不住麥，尹寶拉還在旁邊幫她接詞。":"安可走音，黑粉大爆發。"}</div>`;
+    if(state.skill>=80) add({fans:80000,media:10}); else add({antis:20000,public:-50});
+  }
+  if(state.fatigue>=90){
+    story(`<h2>🚨 身體警訊</h2><div class="log">${desc}</div>${award}
+    <p class="dangerText">疲勞值已達 ${state.fatigue}，彩排時妳差點眼前一黑，姜瑞允直接叫停。</p>`,[
+      {t:"全面停工休養",fn:"recover('full')"},
+      {t:"只保留必要行程",fn:"recover('light')"},
+      {t:"硬撐到底",fn:"recover('push')"}
+    ]);
+    return;
+  }
+  story(`<h2>🎤 打歌舞台結算</h2><div class="log">${desc}</div>${award}
+  ${forum("[Pann HOT] 舞台討論爆炸",["這團不是曇花一現","林沐橙center感太強，但其他成員也有記憶點","如果公司別亂操應該能走很久"])}
+  <p class="good">目前音源最高：${state.chart}</p>`,[
+    {t:"繼續打歌 Round 2",fn:"musicShow('story')"},
+    {t:"休息回血",fn:"recover('light')"},
+    {t:"進入下一年 / 新篇章",fn:"nextEra()"}
+  ]);
+}
+function recover(mode){
+  if(mode==="full"){add({fatigue:-60,public:-5});}
+  if(mode==="light"){add({fatigue:-35,media:5,fashion:8,money:20000});}
+  if(mode==="push"){add({fatigue:15,antis:15000,skill:-5});}
+  story(`<h2>🩺 行程調整</h2>
+  <div class="log">${mode==="push"?"公司硬撐行程，輿論開始罵壓榨。":"公司調整行程，健康優先的公關獲得好評。姜瑞允把妳手機收走，宋夏璃負責盯妳吃飯。"}</div>
+  ${forum("[Theqoo]",["終於讓她休息了","頂流不是機器","健康比較重要"])}
+  <p>下一步選擇。</p>`,[
+    {t:"世界巡演",fn:"tour()"},
+    {t:"衝大賞回歸",fn:"comebackSetup()"},
+    {t:"頂流守成危機",fn:"topEra()"},
+    {t:"第7年續約魔咒",fn:"contractEra()"}
+  ]);
+}
+function nextEra(){
+  state.year++;
+  if(state.year===2) return tour();
+  if(state.year===3) return comebackSetup();
+  if(state.year===4) return topEra();
+  return contractEra();
+}
+function tour(){
+  add({fans:300000,money:70000,fatigue:30,skill:3});
+  story(`<h2>🌍 世界巡演啟動</h2>
+  <div class="log">亞洲場全開，Seoul、Tokyo、Bangkok、Taipei 依序公布。妳們選擇寵粉互動型巡演。</div>
+  ${forum("[海外X]",["林沐橙拿粉絲手機自拍了","尹寶拉台北場MC超好笑","姜瑞允現場穩到可怕","這團海外人氣真的起來了"])}
+  <p class="warn">巡演後半要怎麼處理？</p>`,[
+    {t:"保守完成巡演",fn:"tourEnd('safe')"},
+    {t:"增加林沐橙驚喜Solo舞台",fn:"tourEnd('solo')"},
+    {t:"繼續高強度互動",fn:"tourEnd('fan')"}
+  ]);
+}
+function tourEnd(type){
+  if(type==="safe") add({fatigue:-10,fans:100000});
+  if(type==="solo") add({fatigue:35,fans:500000,skill:5,antis:3000});
+  if(type==="fan") add({fatigue:25,fans:250000,antis:7000});
+  let txt = type==="solo"?"抒情Solo舞台封神，但下台後低血糖。姜瑞允第一個衝過去，韓知夏擋住鏡頭，身體警報拉響。":type==="safe"?"穩穩完成巡演，口碑扎實。":"互動名場面很多，但安全爭議升高。";
+  story(`<h2>🌍 巡演結算</h2><div class="log">${txt}</div>
+  ${forum("[Theqoo HOT]",["世界巡演sold out","7人現場真的穩","拜託公司讓她們休息"])}
+  <p>新篇章解鎖。</p>`,[
+    {t:"衝大賞",fn:"comebackSetup()"},
+    {t:"頂流守成",fn:"topEra()"},
+    {t:"第7年續約",fn:"contractEra()"}
+  ]);
+}
+function topEra(){
+  story(`<h2>👑 頂流守成：危機連發</h2>
+  <div class="log">狗仔預告深夜同行照、匿名爆料團內不和、唯粉與團粉開戰。現在不是往上爬，是全世界等妳們掉下來。</div>`,[
+    {t:"放出錄音室花絮反制狗仔",fn:"crisis('studio')"},
+    {t:"團體直播破除不和",fn:"crisis('live')"},
+    {t:"林沐橙親自發文壓粉圈內戰",fn:"crisis('post')"},
+    {t:"只保留必要行程休養",fn:"crisis('rest')"}
+  ]);
+}
+function crisis(type){
+  if(type==="studio"){add({antis:-2000,media:5});}
+  if(type==="live"){add({teamwork:5,fans:80000,antis:-1000});}
+  if(type==="post"){add({fanwar:30,fans:120000,fatigue:5});}
+  if(type==="rest"){add({fatigue:-45,media:5});}
+  let detail = {
+    studio:"官方放出錄音室花絮，神秘人其實是製作人。白允序在角落冷冷吐槽：這都能拍成緋聞？",
+    live:"團體宵夜直播中，韓知夏搶走妳手上的刀，姜瑞允說妳上次差點切到手。不和傳聞當場死亡。",
+    post:"妳發文說沒有誰拖累誰，7個人是一起走到現在。唯粉閉嘴，團粉哭倒。",
+    rest:"公司砍掉非必要行程，成員輪流盯妳睡覺吃飯。"
+  }[type];
+  story(`<h2>🚨 危機處理成功</h2>
+  <div class="log">${detail}</div>
+  ${forum("[Pann HOT]",["這團感情是真的","林沐橙真的很會處理","頂流守成不容易"])}
+  <p>終章即將開啟。</p>`,[
+    {t:"第7年續約魔咒",fn:"contractEra()"},
+    {t:"再跑一輪頂流危機",fn:"topEra()"}
+  ]);
+}
+function contractEra(){
+  story(`<h2>💥 第7年續約魔咒</h2>
+  <div class="log">7個人坐在會議室。<br>
+  姜瑞允想低頻活動照顧身體；韓知夏想挑戰編舞總監；尹寶拉想solo rap；崔娜恩想做音樂劇；宋夏璃想演戲；白允序想休息一段時間。<br><br>
+  公司問妳：如果妳續，其他人比較容易續。</div>`,[
+    {t:"我續，但尊重每個人的選擇",fn:"ending('true')"},
+    {t:"盡力把7個人都留下來",fn:"ending('pressure')"},
+    {t:"接受低頻團體，各自發展",fn:"ending('real')"},
+    {t:"我也開始猶豫",fn:"ending('open')"}
+  ]);
+}
+function ending(type){
+  let title="True Ending：Together, Still";
+  let text=`妳說：我會續，但我不希望有人因為我才勉強留下。因為這份尊重，姜瑞允、韓知夏、尹寶拉、崔娜恩、宋夏璃、白允序全員續約成功。`;
+  if(type==="pressure"){title="Bittersweet Ending：太用力的愛"; text="妳努力留下所有人，但有人感到壓力。最終5人續約，團體保留名字，粉絲哭成一片。"}
+  if(type==="real"){title="Realistic Ending：各自盛開"; text="7人低頻續約，各自發展。團不散，但不再高強度活動。"}
+  if(type==="open"){title="Open Ending：還在路上"; text="妳也猶豫了。合約談判延長，粉絲每天刷新新聞，故事停在最真實的不確定。"}
+  story(`<h2>🎬 ${title}</h2>
+  <div class="log">${text}</div>
+  ${memberCards()}
+  ${forum("[Theqoo]",["不是最會搶鏡的center，是讓大家都能站在舞台上的center","7年魔咒被打破了","這團真的走到最後"])}
+  <h2>遊戲結束</h2><p class="good">結局已達成。可以重開遊戲挑戰不同路線。</p>`,[
+    {t:"重開遊戲",fn:"location.reload()"}
+  ]);
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  renderPreview();
+  $$("#personaChips button").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      btn.classList.toggle("selected");
+      const selected=$$("#personaChips button.selected");
+      if(selected.length>2) selected[0].classList.remove("selected");
+    });
+  });
+  $("#startBtn").addEventListener("click",startGame);
+  $("#resetBtn").addEventListener("click",()=>location.reload());
+});
+
+</script>
+</body>
+</html>
